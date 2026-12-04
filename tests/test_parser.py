@@ -51,6 +51,20 @@ class ParserTests(unittest.TestCase):
         spans[-2:] = [(8, '22 октября'), (4, '23 октября')]
         self.assertEqual(parsed, p.parse_forecast(fixture(hours, spans), -14400, now))
 
+    def test_forecast_keeps_hourly_and_six_hour_points_across_midnight(self):
+        hours = list(range(18, 24)) + [0, 1, 2, 5, 8, 11, 17, 23] + [5, 11]
+        spans = [(7, '31 декабря'), (8, '1 января'), (3, '2 января')]
+        now = datetime(2026, 12, 31, 14, tzinfo=timezone.utc)
+
+        parsed = p.parse_forecast(fixture(hours, spans), 14400, now)
+        self.assertEqual(len(parsed), len(hours))
+        self.assertEqual(
+            [item['rp5_precipitation_interval_hours'] for item in parsed],
+            [1] * 9 + [3] * 3 + [6] * 4,
+        )
+        self.assertEqual(parsed[13]['datetime'], '2027-01-01T19:00:00+00:00')
+        self.assertEqual(parsed[14]['datetime'], '2027-01-02T01:00:00+00:00')
+
     def test_duplicate_and_out_of_order_hours_rejected(self):
         for hours in [['23', '00', '00'] + list(range(1, 10)),
                       ['23', '00', '02', '01'] + list(range(2, 10))]:

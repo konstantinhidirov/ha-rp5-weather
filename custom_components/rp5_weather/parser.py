@@ -148,7 +148,7 @@ def condition(cloud_text, weather_text, is_day):
 def precipitation(cell, end, fallback_hours):
     """Return rain in mm and snowfall in cm accumulated over the source interval.
 
-    RP5 displays hourly rates inside icon tooltips, even for 3-hour slots.
+    RP5 displays hourly rates inside icon tooltips, including for longer slots.
     The column timestamp is the END of the accumulation interval.
     Snow depth is never converted to a water equivalent.
     """
@@ -204,7 +204,7 @@ def forecast_times(hours, date_cells, offset_seconds, fetched_at):
             raise ParseError('Invalid forecast hour')
         h = int(h)
         if clocks:
-            if (h - clocks[-1]) % 24 not in {1, 3}:
+            if (h - clocks[-1]) % 24 not in {1, 3, 6}:
                 raise ParseError('Invalid forecast hour sequence')
             if h < clocks[-1]:
                 counts.append(0)

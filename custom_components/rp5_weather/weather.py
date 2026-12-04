@@ -67,10 +67,10 @@ class RP5Weather(CoordinatorEntity, WeatherEntity):
                 'observation_time_approx': self.current.get('observed_at_approx'),
                 'observation_description': self.current.get('description'),
                 'observation_reported_age_minutes': self.current.get('reported_age_minutes'),
-                'forecast_interval_note': '1 час в начале прогноза, затем 3 часа; без интерполяции'}
+                'forecast_interval_note': 'Точки RP5 с шагом 1, 3 или 6 часов; без интерполяции'}
 
     async def async_forecast_hourly(self):
-        # Return source slots, including the documented later 3-hour steps.
+        # Preserve the source's hourly and longer forecast intervals.
         # Reading the forecast never triggers a network request.
         now = datetime.now(timezone.utc)
         return [f for f in self.coordinator.data['forecast'] if datetime.fromisoformat(f['datetime']) >= now]
